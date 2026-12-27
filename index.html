@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AV ROYAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font-family:system-ui,sans-serif;font-size:15px}
+#app,#auth{max-width:480px;margin:auto}
+#app{padding-bottom:60px}
+header{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:8px;padding:10px 14px}
+header .title{flex:1;text-align:center;font-weight:700;font-size:19px}
+header .brand{font:italic 700 30px Georgia,serif}
+button{font:inherit;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+button.grow,button.row{text-align:left}button.row{width:100%}
+.story .btn{width:62px;height:62px;border-radius:50%;font-size:26px}
+input,textarea{font:inherit;width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
+.btn{background:#eef0f3;border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
+.blue{background:#0a7cff;color:#fff}
+.btn:disabled{opacity:.5}
+svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.on svg.fill{fill:currentColor}
+.av{position:relative;flex:none;border-radius:50%;background:#c9ccd1;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.ring{padding:3px;border-radius:50%;background:linear-gradient(45deg,#ffb000,#ff2e63,#b620e0)}
+.ring .av{border:3px solid #fff}
+.row{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.grow{flex:1;min-width:0}
+.gray{color:#6b7280;font-size:13px}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:8px 14px}
+.story{flex:none;width:80px;text-align:center;font-size:12px;overflow:hidden;white-space:nowrap;position:relative}
+.story>:first-child{margin:0 auto 5px;width:max-content}
+.plus{position:absolute;right:4px;top:48px;width:24px;height:24px;border-radius:50%;background:#111;color:#fff;border:2px solid #fff;line-height:19px;font-size:18px}
+.media{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#eee}
+.acts{display:flex;gap:16px;padding:10px 14px 4px}
+.liked{color:#ff2e50}.liked svg{fill:currentColor}
+.pad{padding:2px 14px}
+.stats{display:flex;flex:1;justify-content:space-around;text-align:center}
+.stats b{display:block;font-size:17px}
+.two{display:flex;gap:8px;padding:8px 14px}.two .btn{flex:1}
+.box{margin:8px 14px;background:#f1f2f5;border-radius:12px;padding:12px}
+.tabs{display:flex;border-bottom:1px solid #eee}
+.tabs button{flex:1;padding:12px;display:flex;justify-content:center;border-bottom:2px solid transparent}
+.tabs button.on{border-color:#111}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid>*{width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 14px}
+.chips .btn{white-space:nowrap}.chips .on{background:#e3ecff;color:#2b4bd8}
+.empty{text-align:center;color:#6b7280;padding:36px 20px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#fff;border-top:1px solid #eee;z-index:3}
+nav button{flex:1;display:flex;justify-content:center;align-items:center;padding:11px;position:relative}
+.dot{position:absolute;top:2px;right:0;min-width:16px;height:16px;border-radius:8px;background:#ff2e50;color:#fff;font-size:10px;line-height:16px;text-align:center}
+.reel{position:relative;height:calc(100vh - 110px);background:#000;margin-bottom:4px}
+.reel video{width:100%;height:100%;object-fit:contain}
+.msg{margin:4px 14px;padding:8px 12px;border-radius:16px;background:#eef0f3;width:fit-content;max-width:75%;word-wrap:break-word}
+.msg.me{margin-left:auto;background:#0061a8;color:#fff}
+.msg.pic{background:none;padding:0}
+.msg img,.msg video{display:block;width:220px;border-radius:18px}
+.msg audio{width:220px;display:block}
+body.chat{background-size:cover;background-position:center;background-attachment:fixed;background-color:#dfe8f3}
+body.chat header{background:#ffffffd9}
+body.chat #app{padding-bottom:80px}
+.composer{position:fixed;bottom:8px;left:8px;right:8px;max-width:464px;margin:auto;display:flex;align-items:center;gap:10px;background:#eef1f8;border-radius:30px;padding:6px 12px 6px 6px}
+.composer input{margin:0;border:0;background:none;padding:8px 0;flex:1;min-width:0;outline:0}
+.round{flex:none;width:42px;height:42px;border-radius:50%;background:#0061a8;color:#fff;display:flex;align-items:center;justify-content:center}
+.rec{color:#e11d48}
+.emo{font-size:30px;padding:8px}
+#live{position:fixed;inset:0;z-index:9;background:#000;color:#fff}
+#live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#live .bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:12px;text-shadow:0 1px 4px #000}
+#live .foot{position:absolute;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(transparent,#000c)}
+#live .list{max-height:30vh;overflow:auto;margin-bottom:8px;font-size:14px}
+#live .list div{margin-top:5px}
+#live .bar .btn{color:#111;text-shadow:none}
+#live input{margin:0;background:#0006;color:#fff;border-color:#fff8;border-radius:22px;flex:1;min-width:0}
+#live .send{display:flex;gap:8px}
+.badge{background:#e11d48;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:700;color:#fff}
+.logo{white-space:nowrap;font:italic 700 46px Georgia,serif;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 8px}
+#splash{position:fixed;inset:0;z-index:20;background:#fff;display:flex;align-items:center;justify-content:center}
+.form{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center}
+.form h2{margin:8px 0;font-size:21px}
+.form input{background:#fafafa}
+.form .btn{width:100%;margin-top:14px;padding:12px;border-radius:24px}
+.form .link{color:#0a7cff;font-weight:600;margin-top:18px}
+.form .outline{background:#fff;border:1px solid #0a7cff;color:#0a7cff;margin-top:40px}
+.otp{font-size:26px!important;letter-spacing:10px;text-align:center}
+.save{margin-left:auto}.liked-save svg{fill:currentColor}
+.head{padding:14px 14px 6px;border-top:7px solid #f1f2f5;color:#6b7280;font-size:13px}
+button.item{display:flex;width:100%;align-items:center;gap:12px;padding:13px 14px;text-align:left;font-size:16px}
+button.item.danger{color:#e11d48}
+body.big{zoom:1.15}
+#call{position:fixed;inset:0;z-index:10;background:#10131a;color:#fff;display:flex;flex-direction:column;align-items:center}
+#call video.remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#call video.local{position:absolute;right:12px;top:12px;width:110px;height:160px;object-fit:cover;border-radius:14px;background:#000}
+#call .who{position:relative;margin-top:190px;display:flex;flex-direction:column;align-items:center;gap:10px;text-shadow:0 1px 4px #000}
+#call .bar{position:absolute;bottom:30px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+#call .bar button{width:72px;height:72px;border-radius:50%;background:#ffffff33;font-size:13px}
+#call .bar .red{background:#e11d48}#call .bar .green{background:#16a34a}
+#sheet{position:fixed;inset:0;z-index:5;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#sheet>div{background:#fff;width:100%;max-width:480px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="splash"><span class="logo">AV ROYAL</span></div>
+<div id="auth" hidden></div>
+<div id="app" hidden><header id="top"></header><main id="page"></main><nav id="nav"></nav></div>
+<div id="live" hidden></div>
+<div id="call" hidden></div>
+<div id="sheet" hidden><div id="sheetBody"></div></div>
+<input type="file" id="picker" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== यहाँ अपने Supabase प्रोजेक्ट की दो चीज़ें डालें =====
+const URL_ = 'https://egonclporndfwqepbore.supabase.co';
+const KEY_ = 'sb_publishable_DFaBzGIzg8mm1pDxvU1pig_zgicdA04';
+// ======================================================
+
+const $ = id => document.getElementById(id);
+const DEMO = URL_.startsWith('YOUR_');
+const TABLES = ['profiles', 'posts', 'likes', 'comments', 'follows', 'messages', 'blocks'];
+let api, me, S, view = { page: 'home' }, sheetDraw = null, lastChat = '';
+
+const ICONS = {
+  home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+  reels: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+  send: '<path d="M22 3L2 4l7 7 3 10z"/><path d="M9 11l7-4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  heart: '<path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.6 1.2 4.5 2.7C12.9 5.200 14.500 4 16.500 4 18.8 4 21 5.500 21 8.500 21 14.500 12 20 12 20z"/>',
+  comment: '<path d="M21 12a9 9 0 01-13 8l-5 1 1.500-4.500A9 9 0 1121 12z"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  back: '<path d="M20 12H4M10 6l-6 6 6 6"/>',
+  phone: '<path d="M5 3h4l2 5-3 2a11 11 0 006 6l2-3 5 2v4a2 2 0 01-2 2C10 21 3 14 3 5a2 2 0 012-2z"/>',
+  video: '<rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3z"/>',
+  bookmark: '<path d="M6 3h12v18l-6-5-6 5z"/>',
+  camera: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.5"/><path d="M5 19l8-7 7 6"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01"/>',
+  grid: '<path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>'
+};
+
+function el(tag, cls, ...kids) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return e;
+}
+function btn(cls, onClick, ...kids) {
+  const b = el('button', cls, ...kids);
+  b.onclick = async () => { try { await onClick(); } catch (e) { alert(e.message); } };
+  return b;
+}
+function icon(name) {
+  const t = document.createElement('template');
+  t.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>';
+  return t.content.firstChild;
+}
+function iconBtn(name, label, onClick, cls) {
+  const b = btn(cls || '', onClick, icon(name));
+  b.setAttribute('aria-label', label);
+  return b;
+}
+
+const person = id => S.profiles.find(p => p.id === id) || { id, name: 'User', username: 'user', bio: '' };
+const newest = list => [...list].sort((a, b) => b.created_at.localeCompare(a.created_at));
+const feedPosts = () => newest(S.posts.filter(p => p.kind === 'photo' || p.kind === 'video'));
+const liveStories = id => S.posts.filter(p => p.kind === 'story' && p.user_id === id && Date.now() - new Date(p.created_at) < 864e5);
+const iFollow = id => S.follows.some(f => f.follower === me && f.following === id);
+const ago = t => {
+  const m = Math.floor((Date.now() - new Date(t)) / 60000);
+  return m < 1 ? 'अभी' : m < 60 ? m + ' मिनट' : m < 1440 ? Math.floor(m / 60) + ' घंटे' : Math.floor(m / 1440) + ' दिन';
+};
+
+function avatar(id, size) {
+  const p = person(id);
+  const a = el('div', 'av');
+  a.style.width = a.style.height = size + 'px';
+  a.style.fontSize = size / 2.5 + 'px';
+  if (p.avatar) { const i = el('img'); i.src = p.avatar; i.alt = ''; a.append(i); }
+  else a.append(Array.from(p.name)[0] || '?');
+  return a;
+}
+function media(post, cls) {
+  const video = post.kind === 'video';
+  const m = el(video ? 'video' : 'img', cls);
+  m.src = post.url;
+  if (video) { m.controls = true; m.playsInline = true; m.preload = pref('saver', false) ? 'none' : 'metadata'; }
+  else m.alt = post.caption || 'फ़ोटो';
+  return m;
+}
+
+// ---------- डेटा बदलना ----------
+async function refresh() { S = await api.load(); render(); if (sheetDraw) sheetDraw(); }
+async function poll() {
+  const next = await api.load();
+  if (JSON.stringify(next) === JSON.stringify(S)) return;
+  S = next;
+  render();
+}
+async function add(table, row) { await api.insert(table, row); await refresh(); }
+async function del(table, match) { await api.remove(table, match); await refresh(); }
+
+function pick(accept, camera) {
+  return new Promise(resolve => {
+    const p = $('picker');
+    p.value = '';
+    p.accept = accept;
+    if (camera) p.capture = 'environment'; else p.removeAttribute('capture');
+    p.onchange = () => resolve(p.files[0]);
+    p.click();
+  });
+}
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const u = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * s;
+      c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('फ़ोटो तैयार नहीं हुई')), 'image/jpeg', 0.8);
+    };
+    img.onerror = () => reject(new Error('यह फ़ोटो नहीं खुल पाई'));
+    img.src = u;
+  });
+}
+async function newPost(kind, caption) {
+  const file = await pick(kind === 'video' ? 'video/*' : 'image/*');
+  if (!file) return;
+  if (kind === 'video' && file.size > 20e6) return alert('20 MB से छोटा वीडियो चुनें');
+  const url = await api.upload(kind === 'video' ? file : await shrink(file));
+  await add('posts', { user_id: me, kind, url, caption: caption || '' });
+  return true;
+}
+
+// ---------- शीट ----------
+function openSheet(draw) {
+  sheetDraw = () => { $('sheetBody').replaceChildren(...draw()); };
+  sheetDraw();
+  $('sheet').hidden = false;
+}
+function closeSheet() { $('sheet').hidden = true; sheetDraw = null; $('sheetBody').replaceChildren(); }
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+
+function createMenu() {
+  openSheet(() => {
+    const cap = el('input');
+    cap.placeholder = 'कैप्शन लिखें (पोस्ट / रील के लिए)';
+    const option = (label, kind) => el('p', '', btn('btn', async () => {
+      const text = cap.value.trim();
+      if (await newPost(kind, text)) { closeSheet(); go(kind === 'video' ? 'reels' : 'home'); }
+    }, label));
+    return [el('b', '', 'नया बनाएँ'), cap, option('📷 फ़ोटो पोस्ट', 'photo'), option('🎬 रील (वीडियो)', 'video'), option('⭕ स्टोरी', 'story'), el('p', '', btn('btn', async () => { closeSheet(); await startLive(); }, '🔴 लाइव शुरू करें'))];
+  });
+}
+function comments(post) {
+  const input = el('input');
+  input.placeholder = 'कमेंट लिखें…';
+  openSheet(() => {
+    const list = S.comments.filter(c => c.post_id === post.id && !hiddenWord(c.body)).sort((a, b) => a.created_at.localeCompare(b.created_at));
+    return [
+      el('b', '', 'कमेंट'),
+      ...list.map(c => el('div', 'row', avatar(c.user_id, 32),
+        el('div', 'grow', el('b', '', person(c.user_id).username + ' '), c.body, el('div', 'gray', ago(c.created_at))),
+        c.user_id !== me && btn('gray', () => report(c.user_id, 'comment ' + c.id), 'रिपोर्ट'),
+        (c.user_id === me || post.user_id === me) && btn('gray', () => del('comments', { id: c.id }), 'हटाएँ'))),
+      list.length ? null : el('div', 'empty', 'अभी कोई कमेंट नहीं'),
+      input,
+      el('p', '', btn('btn blue', async () => {
+        const body = input.value.trim();
+        if (!body) return;
+        input.value = '';
+        await add('comments', { post_id: post.id, user_id: me, body });
+      }, 'भेजें'))
+    ].filter(Boolean);
+  });
+}
+function showStory(list) {
+  let i = 0, shown = null, picture = null;
+  const input = el('input');
+  input.placeholder = 'कमेंट लिखें…';
+  openSheet(() => {
+    const s = list[i];
+    if (!s) return [];
+    if (shown !== s.id) { shown = s.id; picture = media(s, 'media'); picture.style.maxHeight = '48vh'; picture.style.objectFit = 'contain'; input.value = ''; }
+    const own = s.user_id === me;
+    const like = likeInfo(s);
+    const replies = S.comments.filter(c => c.post_id === s.id && !hiddenWord(c.body)).sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const send = async () => {
+      const body = input.value.trim();
+      if (!body) return;
+      input.value = '';
+      await add('comments', { post_id: s.id, user_id: me, body });
+    };
+    input.onkeydown = e => { if (e.key === 'Enter') send().catch(x => alert(x.message)); };
+    const line = el('div', 'row', el('div', 'grow', input), btn('btn blue', send, 'भेजें'),
+      iconBtn('heart', 'लाइक', () => toggleLike(s), like.mine ? 'liked' : ''));
+    const emojis = el('div', '', ...['❤️', '😂', '😮', '😍', '😢', '👏', '🔥', '🎉'].map(x => btn('emo', async () => {
+      await sendMsg(s.user_id, 'text', 'आपकी स्टोरी पर: ' + x);
+      alert(x + ' भेज दिया');
+    }, x)));
+
+    emojis.style.cssText = 'display:grid;grid-template-columns:repeat(8,1fr)';
+    emojis.querySelectorAll('button').forEach(b => { b.style.padding = '6px 0'; b.style.fontSize = '26px'; });
+    return [
+      el('div', 'row', avatar(s.user_id, 32), el('b', 'grow', person(s.user_id).username), el('span', 'gray', ago(s.created_at))),
+      picture,
+      el('div', 'pad gray', like.count + ' लाइक · ' + replies.length + ' कमेंट'),
+      ...replies.slice(-3).map(c => el('div', 'pad', el('b', '', person(c.user_id).username + ' '), c.body)),
+      own ? null : line,
+      own ? null : emojis,
+      el('div', 'two',
+        btn('btn', () => { i++; if (i < list.length) sheetDraw(); else closeSheet(); }, i + 1 < list.length ? 'अगली' : 'बंद करें'),
+        own ? btn('btn', async () => { closeSheet(); await del('posts', { id: s.id }); }, 'हटाएँ') : null)
+    ].filter(Boolean);
+  });
+}
+
+// ---------- चैट ----------
+let recorder = null, recordFor = null;
+const sendMsg = (to, kind, body, url) => add('messages', { sender: me, receiver: to, kind, body: body || '', url: url || null });
+const preview = m => !m ? 'बातचीत शुरू करें' : ({ image: '📷 फ़ोटो', video: '🎬 वीडियो', audio: '🎤 आवाज़', post: '🔗 पोस्ट' }[m.kind] || m.body);
+
+async function sendFile(to, camera) {
+  const file = await pick(camera ? 'image/*' : 'image/*,video/*', camera);
+  if (!file) return;
+  const video = file.type.startsWith('video');
+  if (video && file.size > 20e6) return alert('20 MB से छोटा वीडियो चुनें');
+  await sendMsg(to, video ? 'video' : 'image', '', await api.upload(video ? file : await shrink(file)));
+}
+async function record(to) {
+  if (recorder) return recorder.stop();
+  if (!navigator.mediaDevices || !window.MediaRecorder) return alert('इस ब्राउज़र में रिकॉर्डिंग नहीं हो सकती');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { return alert('माइक की अनुमति नहीं मिली'); }
+  const parts = [];
+  recorder = new MediaRecorder(stream);
+  recordFor = to;
+  recorder.ondataavailable = e => parts.push(e.data);
+  recorder.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(parts, { type: recorder.mimeType || 'audio/webm' });
+    recorder = null;
+    render();
+    try { await sendMsg(to, 'audio', '', await api.upload(blob)); } catch (e) { alert(e.message); }
+  };
+  recorder.start();
+  render();
+}
+function stickers(to) {
+  openSheet(() => [el('b', '', 'स्टिकर'), el('div', '', ...['😀', '😂', '😍', '😎', '😭', '😡', '👍', '🙏', '🔥', '❤️', '🎉', '🤝'].map(s =>
+    btn('emo', async () => { closeSheet(); await sendMsg(to, 'text', s); }, s)))]);
+}
+const wallKey = id => 'ts4bwall' + me + id;
+function wallpaper(id) {
+  openSheet(() => [el('b', '', 'चैट का वॉलपेपर'),
+    el('p', '', btn('btn', async () => {
+      const file = await pick('image/*');
+      if (!file) return;
+      const data = await new Promise(async (ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(await shrink(file)); });
+      try { localStorage.setItem(wallKey(id), data); } catch (e) { return alert('वॉलपेपर सेव नहीं हो पाया'); }
+      closeSheet(); render();
+    }, 'फ़ोटो चुनें')),
+    el('p', '', btn('btn', () => { try { localStorage.removeItem(wallKey(id)); } catch (e) {} closeSheet(); render(); }, 'वॉलपेपर हटाएँ'))]);
+}
+function sharePost(post) {
+  openSheet(() => [el('b', '', 'किसे भेजें?'), ...reachable().map(p =>
+    btn('row', async () => { await sendMsg(p.id, 'post', String(post.id)); go('chat', p.id); }, avatar(p.id, 40), el('b', '', p.username)))]);
+}
+function bubble(m) {
+  const cls = 'msg' + (m.sender === me ? ' me' : '');
+  if (m.kind === 'image' || m.kind === 'video') return el('div', cls + ' pic', media({ kind: m.kind === 'video' ? 'video' : 'photo', url: m.url }, ''));
+  if (m.kind === 'audio') { const a = el('audio'); a.controls = true; a.src = m.url; return el('div', cls + ' pic', a); }
+  if (m.kind === 'post') {
+    const post = S.posts.find(p => String(p.id) === m.body);
+    if (!post) return el('div', cls, 'पोस्ट हट चुकी है');
+    const pic = media(post, '');
+    pic.controls = false;
+    return el('div', cls + ' pic', btn('', () => go('post', post.id), el('b', 'pad', person(post.user_id).username), pic));
+  }
+  return el('div', cls, m.body);
+}
+
+// ---------- कॉल ----------
+let call = null;
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function getMedia(video) {
+  if (!navigator.mediaDevices) throw new Error('कॉल के लिए फ़ाइल को https वेबसाइट पर डालें');
+  return navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: 'user' } : false })
+    .catch(() => { throw new Error('कैमरा या माइक की अनुमति नहीं मिली'); });
+}
+function signal(to, type, callId, data) { return api.signal({ sender: me, receiver: to, type, call_id: callId, data: data || null }); }
+
+// पूरा पता (ICE) इकट्ठा होने तक रुकें, ताकि एक ही संदेश में भेज सकें
+function gathered(pc) {
+  return new Promise(ok => {
+    if (pc.iceGatheringState === 'complete') return ok();
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') ok(); });
+    setTimeout(ok, 3000);
+  });
+}
+function peer(c) {
+  const pc = new RTCPeerConnection(ICE);
+  c.local.getTracks().forEach(t => pc.addTrack(t, c.local));
+  pc.ontrack = e => { c.remote = e.streams[0]; drawCall(); };
+  pc.onconnectionstatechange = () => {
+    if (call !== c) return;
+    if (pc.connectionState === 'connected' && !c.since) {
+      c.since = Date.now();
+      clearTimeout(c.timeout);
+      c.tick = setInterval(() => { const s = $('callState'); if (s) s.textContent = duration(c); }, 1000);
+      drawCall();
+    }
+    if (pc.connectionState === 'failed') { alert('कॉल जुड़ नहीं पाई (नेटवर्क की वजह से)'); endCall(true); }
+  };
+  return pc;
+}
+const duration = c => { const s = Math.floor((Date.now() - c.since) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+async function startCall(to, video) {
+  if (call || live) return;
+  const c = call = { id: String(Date.now()) + me.slice(0, 6), other: to, video, outgoing: true, state: 'कॉल जा रही है…' };
+  drawCall();
+  try {
+    c.local = await getMedia(video);
+    if (call !== c) return c.local.getTracks().forEach(t => t.stop());
+    if (DEMO) { c.state = 'डेमो: नमूना यूज़र कॉल नहीं उठा सकता'; return drawCall(); }
+    c.pc = peer(c);
+    await c.pc.setLocalDescription(await c.pc.createOffer());
+    await gathered(c.pc);
+    if (call !== c) return;
+    await signal(to, 'offer', c.id, { sdp: c.pc.localDescription.sdp, video });
+    c.timeout = setTimeout(() => { if (call === c) endCall(true); }, 45000);
+    drawCall();
+  } catch (e) { alert(e.message); endCall(true); }
+}
+async function acceptCall() {
+  const c = call;
+  c.accepted = true;
+  c.state = 'जुड़ रहा है…';
+  drawCall();
+  try {
+    c.local = await getMedia(c.video);
+    if (call !== c) return c.local.getTracks().forEach(t => t.stop());
+    c.pc = peer(c);
+    await c.pc.setRemoteDescription({ type: 'offer', sdp: c.offer });
+    await c.pc.setLocalDescription(await c.pc.createAnswer());
+    await gathered(c.pc);
+    if (call !== c) return;
+    await signal(c.other, 'answer', c.id, { sdp: c.pc.localDescription.sdp });
+  } catch (e) { alert(e.message); endCall(true); }
+}
+function endCall(tell) {
+  const c = call;
+  if (!c) return;
+  call = null;
+  clearTimeout(c.timeout);
+  clearInterval(c.tick);
+  if (c.local) c.local.getTracks().forEach(t => t.stop());
+  if (c.pc) c.pc.close();
+  drawCall();
+  if (tell && !DEMO) signal(c.other, 'end', c.id).catch(() => {});
+  if (c.outgoing && !DEMO) sendMsg(c.other, 'text', (c.video ? '📹 वीडियो कॉल' : '📞 कॉल') + (c.since ? ' · ' + duration(c) : ' · जवाब नहीं मिला')).catch(() => {});
+}
+async function flipCamera() {
+  const c = call, old = c.local.getVideoTracks()[0];
+  const facing = c.back ? 'user' : 'environment';
+  old.stop();
+  const track = (await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } })).getVideoTracks()[0];
+  if (call !== c) return track.stop();
+  c.back = !c.back;
+  c.local.removeTrack(old);
+  c.local.addTrack(track);
+  const sender = c.pc && c.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+  if (sender) await sender.replaceTrack(track);
+  drawCall();
+}
+function drawCall() {
+  const box = $('call'), c = call;
+  box.hidden = !c;
+  if (!c) return box.replaceChildren();
+  const stream = (s, cls, muted) => { const v = el('video', cls); v.autoplay = true; v.playsInline = true; v.muted = muted; v.srcObject = s; return v; };
+  const state = el('div', '', c.since ? duration(c) : c.state);
+  state.id = 'callState';
+  const toggle = (kind, on, off) => {
+    const tracks = c.local ? (kind === 'audio' ? c.local.getAudioTracks() : c.local.getVideoTracks()) : [];
+    if (!tracks.length) return null;
+    return btn('', () => { tracks.forEach(t => t.enabled = !t.enabled); drawCall(); }, tracks[0].enabled ? on : off);
+  };
+  const ringing = !c.outgoing && !c.accepted;
+  box.replaceChildren(...[
+    c.remote ? stream(c.remote, 'remote', false) : null,
+    c.video && c.local ? stream(c.local, 'local', true) : null,
+    el('div', 'who', c.video && c.since ? null : avatar(c.other, 110), el('b', '', person(c.other).username), state),
+    el('div', 'bar', ...[
+      ringing ? btn('green', acceptCall, 'उठाएँ') : null,
+      toggle('audio', 'म्यूट', 'आवाज़ चालू'),
+      toggle('video', 'कैमरा बंद', 'कैमरा चालू'),
+      c.video && c.local ? btn('', flipCamera, 'पलटें') : null,
+      btn('red', () => endCall(true), ringing ? 'काटें' : 'खत्म')
+    ].filter(Boolean))
+  ].filter(Boolean));
+}
+let lastSignal = 0;
+async function checkSignals() {
+  for (const s of await api.signals(lastSignal)) {
+    lastSignal = s.id;
+    const fresh = Date.now() - new Date(s.created_at) < 60000;
+    if (['join', 'live-offer', 'live-answer'].includes(s.type)) {
+      // इंतज़ार न करें, ताकि बाकी संदेश न रुकें
+      if (fresh) liveSignal(s).catch(e => console.warn(e));
+    } else if (s.type === 'offer' && fresh) {
+      if (call || live) await signal(s.sender, 'end', s.call_id);
+      else {
+        const c = call = { id: s.call_id, other: s.sender, video: s.data.video, offer: s.data.sdp, state: s.data.video ? 'वीडियो कॉल आ रही है' : 'कॉल आ रही है' };
+        c.timeout = setTimeout(() => { if (call === c) endCall(false); }, 45000);
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+        drawCall();
+      }
+    } else if (call && s.call_id === call.id && s.sender === call.other) {
+      if (s.type === 'answer' && call.pc) await call.pc.setRemoteDescription({ type: 'answer', sdp: s.data.sdp });
+      if (s.type === 'end') endCall(false);
+    }
+    await api.doneSignal(s.id);
+  }
+}
+
+// ---------- लाइव ----------
+let live = null;
+const MAX_VIEWERS = 5;
+// लाइव चालू है, अगर पिछले 60 सेकंड में उसका संकेत आया हो
+const liveOf = id => S.posts.find(p => p.kind === 'live' && p.user_id === id && Date.now() - new Date(p.caption) < 60000);
+
+async function startLive() {
+  if (live || call) return;
+  const l = live = { host: me, peers: new Map() };
+  try {
+    l.local = await getMedia(true);
+    if (live !== l) return l.local.getTracks().forEach(t => t.stop());
+    for (const old of S.posts.filter(p => p.kind === 'live' && p.user_id === me)) await api.remove('posts', { id: old.id });
+    await api.insert('posts', { user_id: me, kind: 'live', url: '', caption: new Date().toISOString() });
+    S = await api.load();
+    l.post = liveOf(me).id;
+    liveScreen();
+    l.beat = setInterval(() => api.update('posts', { caption: new Date().toISOString() }, { id: l.post }).catch(() => {}), 15000);
+  } catch (e) { alert(e.message); stopLive(); }
+}
+async function watchLive(id) {
+  if (live || call) return;
+  const post = liveOf(id);
+  if (!post) return alert('यह लाइव खत्म हो चुका है');
+  const l = live = { host: id, post: post.id };
+  liveScreen();
+  if (DEMO) return;
+  try {
+    await signal(id, 'join', String(post.id));
+    l.timeout = setTimeout(() => { if (live === l && !l.remote) { alert('लाइव से जुड़ नहीं पाए। शायद जगह भर गई है या नेटवर्क कमज़ोर है।'); stopLive(); } }, 20000);
+  } catch (e) { alert(e.message); stopLive(); }
+}
+function stopLive() {
+  const l = live;
+  if (!l) return;
+  live = null;
+  clearInterval(l.beat);
+  clearInterval(l.refresh);
+  clearTimeout(l.timeout);
+  if (l.local) l.local.getTracks().forEach(t => t.stop());
+  if (l.peers) l.peers.forEach(pc => pc.close());
+  if (l.pc) l.pc.close();
+  $('live').hidden = true;
+  $('live').replaceChildren();
+  if (l.host === me && l.post && me) api.remove('posts', { id: l.post }).then(refresh).catch(() => {});
+}
+function liveScreen() {
+  const l = live, mine = l.host === me;
+  const video = el('video');
+  video.autoplay = true;
+  video.playsInline = true;
+  video.muted = mine;
+  if (mine) video.srcObject = l.local;
+  const count = el('span', 'grow');
+  const list = el('div', 'list');
+  const input = el('input');
+  input.placeholder = 'कमेंट लिखें…';
+  const send = async () => {
+    const body = input.value.trim();
+    if (!body) return;
+    input.value = '';
+    await api.insert('comments', { post_id: l.post, user_id: me, body });
+    await update();
+  };
+  input.onkeydown = e => { if (e.key === 'Enter') send().catch(x => alert(x.message)); };
+  const update = async () => {
+    S = await api.load();
+    if (live !== l) return;
+    if (!mine && !liveOf(l.host)) { alert('लाइव खत्म हो गया'); return stopLive(); }
+    list.replaceChildren(...S.comments.filter(c => c.post_id === l.post && !hiddenWord(c.body)).sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(-30)
+      .map(c => el('div', '', el('b', '', person(c.user_id).username + ' '), c.body)));
+    list.scrollTop = list.scrollHeight;
+    count.textContent = mine ? '👁 ' + [...l.peers.values()].filter(pc => pc.connectionState === 'connected').length : '';
+  };
+  l.video = video;
+  $('live').replaceChildren(video,
+    el('div', 'bar', avatar(l.host, 36), el('b', '', person(l.host).username), el('span', 'badge', 'LIVE'), count,
+      mine ? btn('btn', flipLive, 'पलटें') : null, btn('btn', stopLive, mine ? 'लाइव खत्म करें' : 'बंद करें')),
+    el('div', 'foot', DEMO ? el('div', 'gray', 'डेमो: लाइव सिर्फ़ आपको दिखेगा। दूसरों के लिए सर्वर जोड़ें।') : null, list,
+      el('div', 'send', input, btn('btn blue', send, 'भेजें'))));
+  $('live').hidden = false;
+  l.refresh = setInterval(() => update().catch(() => {}), 3000);
+  update().catch(e => alert(e.message));
+}
+async function flipLive() {
+  const l = live, old = l.local.getVideoTracks()[0];
+  old.stop();
+  const track = (await navigator.mediaDevices.getUserMedia({ video: { facingMode: l.back ? 'user' : 'environment' } })).getVideoTracks()[0];
+  if (live !== l) return track.stop();
+  l.back = !l.back;
+  l.local.removeTrack(old);
+  l.local.addTrack(track);
+  for (const pc of l.peers.values()) {
+    const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+    if (sender) await sender.replaceTrack(track);
+  }
+}
+async function liveSignal(s) {
+  const l = live;
+  if (!l || s.call_id !== String(l.post)) return;
+  if (s.type === 'join' && l.host === me) {
+    const old = l.peers.get(s.sender);
+    if (old) old.close();
+    l.peers.delete(s.sender);
+    for (const [id, pc] of l.peers) if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) { pc.close(); l.peers.delete(id); }
+    if (l.peers.size >= MAX_VIEWERS) return;
+    const pc = new RTCPeerConnection(ICE);
+    l.peers.set(s.sender, pc);
+    l.local.getTracks().forEach(t => pc.addTrack(t, l.local));
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc);
+    if (live === l) await signal(s.sender, 'live-offer', s.call_id, { sdp: pc.localDescription.sdp });
+  }
+  if (s.type === 'live-offer' && s.sender === l.host) {
+    const pc = l.pc = new RTCPeerConnection(ICE);
+
+    pc.ontrack = e => { l.remote = e.streams[0]; l.video.srcObject = l.remote; l.video.play().catch(() => { l.video.controls = true; }); };
+    await pc.setRemoteDescription({ type: 'offer', sdp: s.data.sdp });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await gathered(pc);
+    if (live === l) await signal(l.host, 'live-answer', s.call_id, { sdp: pc.localDescription.sdp });
+  }
+  if (s.type === 'live-answer' && l.host === me && l.peers.has(s.sender)) await l.peers.get(s.sender).setRemoteDescription({ type: 'answer', sdp: s.data.sdp });
+}
+
+// ---------- ब्लॉक और रिपोर्ट ----------
+const CONTACT = 'यहाँ अपना संपर्क ईमेल लिखें';
+const isBlocked = id => S.blocks.some(b => (b.blocker === me && b.blocked === id) || (b.blocker === id && b.blocked === me));
+const reachable = () => S.profiles.filter(p => p.id !== me && !isBlocked(p.id));
+
+// ब्लॉक वाले लोगों की चीज़ें दिखाने से पहले हटा दें
+function visible(d) {
+  const bad = new Set((d.blocks || []).filter(b => b.blocker === me || b.blocked === me).map(b => b.blocker === me ? b.blocked : b.blocker));
+  const ok = (...ids) => !ids.some(id => bad.has(id));
+  const posts = d.posts.filter(p => ok(p.user_id));
+  const ids = new Set(posts.map(p => p.id));
+  return { ...d, blocks: d.blocks || [], posts,
+    likes: d.likes.filter(l => ok(l.user_id) && ids.has(l.post_id)),
+    comments: d.comments.filter(c => ok(c.user_id) && ids.has(c.post_id)),
+    follows: d.follows.filter(f => ok(f.follower, f.following)),
+    messages: d.messages.filter(m => ok(m.sender, m.receiver)) };
+}
+function safety(id, what) {
+  openSheet(() => [el('b', '', person(id).username),
+    el('p', '', btn('btn', () => report(id, what), '🚩 रिपोर्ट करें')),
+    el('p', '', btn('btn', async () => {
+      if (!confirm(person(id).username + ' को ब्लॉक करें?')) return;
+      closeSheet();
+      await add('blocks', { blocker: me, blocked: id });
+      go('home');
+    }, '⛔ ब्लॉक करें'))]);
+}
+function report(id, what) {
+  openSheet(() => [el('b', '', 'रिपोर्ट करने की वजह'),
+    ...['स्पैम', 'गाली या परेशान करना', 'गंदी या हिंसक सामग्री', 'नकली खाता', 'कुछ और'].map(reason => el('p', '', btn('btn', async () => {
+      closeSheet();
+      await api.report({ reporter: me, reported: id, what, reason });
+      alert(DEMO ? 'डेमो: रिपोर्ट सिर्फ़ इसी फ़ोन पर सेव हुई, किसी को भेजी नहीं गई' : 'रिपोर्ट भेज दी गई');
+    }, reason)))]);
+}
+function privacy() {
+  const part = (title, text) => [el('p', '', el('b', '', title)), el('div', '', text)];
+  openSheet(() => [el('b', '', 'प्राइवेसी पॉलिसी'),
+    ...part('क्या जानकारी ली जाती है', 'नाम, फ़ोन नंबर या ईमेल, पासवर्ड (एन्क्रिप्टेड रूप में), और जो आप डालते हैं: फ़ोटो, वीडियो, कमेंट, मैसेज और रिपोर्ट।'),
+    ...part('कहाँ रहती है', DEMO ? 'डेमो में सब कुछ सिर्फ़ आपके फ़ोन पर रहता है।' : 'Supabase के सर्वर पर।'),
+    ...part('कौन देख सकता है', 'प्रोफ़ाइल, पोस्ट, कमेंट और लाइव दूसरे यूज़र देख सकते हैं। फ़ोटो या वीडियो का लिंक जिसके पास हो, वह उसे खोल सकता है। मैसेज ऐप में भेजने और पाने वाले को दिखते हैं, पर ऐप चलाने वाला डेटाबेस में उन्हें देख सकता है।'),
+    ...part('कॉल और लाइव', 'कनेक्शन के लिए आपका IP पता सामने वाले तक जा सकता है।'),
+    ...part('खाता या डेटा हटवाना', 'हमसे संपर्क करें: ' + CONTACT),
+    el('p', '', btn('btn blue', closeSheet, 'बंद करें'))]);
+}
+
+// ---------- पोस्ट ----------
+function likeInfo(post) {
+  const likes = S.likes.filter(l => l.post_id === post.id);
+  return { count: likes.length, mine: likes.some(l => l.user_id === me) };
+}
+function toggleLike(post) {
+  return likeInfo(post).mine ? del('likes', { post_id: post.id, user_id: me }) : add('likes', { post_id: post.id, user_id: me });
+}
+function followBtn(id) {
+  const on = iFollow(id);
+  return btn(on ? 'btn' : 'btn blue', () => on ? del('follows', { follower: me, following: id }) : add('follows', { follower: me, following: id }), on ? 'फ़ॉलो कर रहे हैं' : 'फ़ॉलो');
+}
+function postCard(post) {
+  const who = person(post.user_id);
+  const like = likeInfo(post);
+  const n = S.comments.filter(c => c.post_id === post.id && !hiddenWord(c.body)).length;
+  const m = media(post, 'media');
+  if (post.kind === 'photo') m.ondblclick = () => { if (!like.mine) toggleLike(post).catch(e => alert(e.message)); };
+  return el('article', '',
+    el('div', 'row', avatar(who.id, 36), btn('grow', () => go('profile', who.id), el('b', '', who.username)),
+      who.id === me ? btn('gray', async () => { if (confirm('पोस्ट हटानी है?')) { await del('posts', { id: post.id }); if (view.page === 'post') go('profile', me); } }, 'हटाएँ') : followBtn(who.id), who.id === me ? null : btn('pad', () => safety(who.id, 'post ' + post.id), '⋮')),
+    m,
+    el('div', 'acts',
+      iconBtn('heart', 'लाइक', () => toggleLike(post), like.mine ? 'liked' : ''),
+      iconBtn('comment', 'कमेंट', () => comments(post)),
+      iconBtn('send', 'भेजें', () => sharePost(post)),
+      iconBtn('bookmark', 'सेव करें', () => flip('saved', post.id), pref('saved', []).includes(post.id) ? 'save liked-save' : 'save')),
+    el('div', 'pad', el('b', '', pref('nocount', false) ? '' : like.count + ' लाइक')),
+    post.caption ? el('div', 'pad', el('b', '', who.username + ' '), post.caption) : null,
+    n ? el('div', 'pad', btn('gray', () => comments(post), 'सभी ' + n + ' कमेंट देखें')) : null,
+    el('div', 'pad gray', ago(post.created_at)));
+}
+
+// ---------- नोटिफ़िकेशन ----------
+function notifications() {
+  const mine = new Map(S.posts.filter(p => p.user_id === me && p.kind !== 'live').map(p => [p.id, p]));
+  return newest([
+    ...S.likes.filter(l => mine.has(l.post_id)).map(l => ({ ...l, type: 'like', who: l.user_id, post: mine.get(l.post_id), text: mine.get(l.post_id).kind === 'story' ? ' ने आपकी स्टोरी को लाइक किया।' : ' ने आपकी पोस्ट को लाइक किया।' })),
+    ...S.comments.filter(c => mine.has(c.post_id)).map(c => ({ ...c, type: 'comment', who: c.user_id, post: mine.get(c.post_id), text: ' ने कमेंट किया: ' + c.body })),
+    ...S.follows.filter(f => f.following === me).map(f => ({ ...f, type: 'follow', who: f.follower, text: ' आपको फ़ॉलो करने लगे।' }))
+  ].filter(n => n.who !== me && !muted(n.who) && !(n.type === 'comment' && hiddenWord(n.body))));
+}
+const seenKey = () => 'ts4bseen' + me;
+function seen() { try { return localStorage.getItem(seenKey()) || ''; } catch (e) { return ''; } }
+
+// ---------- पेज ----------
+function go(page, id, extra) { view = { page, id, extra }; closeSheet(); render(); scrollTo(0, 0); }
+
+const PAGES = {
+  home() {
+    const own = liveStories(me);
+    const mine = el('div', 'story', btn('', () => own.length ? showStory(own) : newPost('story'), own.length ? el('div', 'ring', avatar(me, 68)) : avatar(me, 74)),
+      btn('plus', () => newPost('story'), '+'), el('div', '', 'आपकी स्टोरी'));
+    const others = reachable().filter(p => !muted(p.id) && liveStories(p.id).length).map(p =>
+      el('div', 'story', btn('', () => showStory(liveStories(p.id)), el('div', 'ring', avatar(p.id, 68))), el('div', '', p.username)));
+    const lives = reachable().filter(p => !muted(p.id) && liveOf(p.id)).map(p =>
+      el('div', 'story', btn('', () => watchLive(p.id), el('div', 'ring', avatar(p.id, 68))), el('span', 'badge', 'LIVE'), el('div', '', p.username)));
+    const goLive = el('div', 'story', btn('btn', startLive, '🔴'), el('div', '', 'लाइव करें'));
+    const unread = notifications().filter(n => n.created_at > seen()).length;
+    const bell = iconBtn('heart', 'नोटिफ़िकेशन', () => go('notes'));
+    bell.style.position = 'relative';
+    if (unread) bell.append(el('span', 'dot', String(unread)));
+    const posts = feedPosts().filter(p => !muted(p.user_id)).sort((a, b) => pref('fav', []).includes(b.user_id) - pref('fav', []).includes(a.user_id));
+    return {
+      top: [iconBtn('plus', 'नया', createMenu), el('div', 'title brand', 'AV ROYAL'), bell],
+      body: [el('div', 'strip', mine, goLive, ...lives, ...others), DEMO ? el('div', 'pad gray', 'डेमो मोड: नमूना लोग, डेटा सिर्फ़ इसी फ़ोन पर।') : null,
+        ...posts.map(postCard), posts.length ? null : el('div', 'empty', 'अभी कोई पोस्ट नहीं। + दबाकर डालें।')]
+    };
+  },
+
+  profile() {
+    const id = view.id || me, p = person(id), own = id === me;
+    const tab = view.extra || 'photo';
+    const posts = feedPosts().filter(x => x.user_id === id);
+    const shown = tab === 'liked' ? feedPosts().filter(x => S.likes.some(l => l.post_id === x.id && l.user_id === id)) : posts.filter(x => x.kind === tab);
+    const stat = (n, label) => el('div', '', el('b', '', String(n)), label);
+    const highlights = S.posts.filter(x => x.kind === 'highlight' && x.user_id === id);
+    const total = posts.reduce((t, x) => t + likeInfo(x).count, 0);
+    const tabBtn = (key, name, label) => iconBtn(name, label, () => go('profile', id, key), tab === key ? 'on' : '');
+    return {
+      top: [own ? iconBtn('plus', 'नया', createMenu) : iconBtn('back', 'वापस', () => go('home')), el('div', 'title', p.username),
+        own ? iconBtn('menu', 'मेन्यू', () => go('settings')) : el('span')],
+      body: [
+        el('div', 'row', btn('', () => own ? changeAvatar() : null, avatar(id, 86)),
+          el('div', 'grow', el('div', 'pad', el('b', '', p.name)), el('div', 'stats',
+            stat(posts.length, 'पोस्ट'),
+            stat(S.follows.filter(f => f.following === id).length, 'फ़ॉलोअर्स'),
+            stat(S.follows.filter(f => f.follower === id).length, 'फ़ॉलो में')))),
+        el('div', 'pad', p.bio || ''),
+        own ? el('div', 'box', el('b', '', 'आपका डैशबोर्ड'), el('div', 'gray', 'आपकी पोस्ट पर कुल ' + total + ' लाइक')) : null,
+        own ? el('div', 'two', btn('btn', editProfile, 'प्रोफ़ाइल एडिट करें'), btn('btn', shareProfile, 'प्रोफ़ाइल शेयर करें'))
+          : el('div', 'two', followBtn(id), btn('btn', () => go('chat', id), 'मैसेज भेजें'), btn('btn', () => safety(id, 'profile'), '⋮')),
+        el('div', 'strip',
+          own ? el('div', 'story', btn('btn', () => newPost('highlight'), '+'), el('div', '', 'नया')) : null,
+          ...highlights.map((h, i) => el('div', 'story', btn('', () => showStory([h]), el('div', 'ring', (() => { const a = avatar(id, 56); const im = el('img'); im.src = h.url; im.alt = ''; a.replaceChildren(im); return a; })())), el('div', '', 'यादें ' + (i + 1))))),
+        el('div', 'tabs', tabBtn('photo', 'grid', 'फ़ोटो'), tabBtn('video', 'reels', 'रील'), tabBtn('liked', 'heart', 'लाइक की हुई')),
+        shown.length ? el('div', 'grid', ...shown.map(x => {
+          const m = media(x, '');
+          m.controls = false;
+          m.onclick = () => go('post', x.id);
+          return m;
+        })) : el('div', 'empty', 'यहाँ अभी कुछ नहीं है')
+      ]
+    };
+  },
+
+  post() {
+    const p = S.posts.find(x => x.id === view.id);
+    return { top: [iconBtn('back', 'वापस', () => go('home')), el('div', 'title', 'पोस्ट')], body: [p ? postCard(p) : el('div', 'empty', 'पोस्ट हट चुकी है')] };
+  },
+
+  notes() {
+    const filter = view.extra || 'all';
+    const list = notifications().filter(n => filter === 'all' || (filter === 'following' ? iFollow(n.who) : n.type === filter));
+    try { localStorage.setItem(seenKey(), new Date().toISOString()); } catch (e) {}
+    const chip = (key, label) => btn('btn' + (filter === key ? ' on' : ''), () => go('notes', null, key), label);
+    return {
+      top: [iconBtn('back', 'वापस', () => go('home')), el('div', 'title', 'नोटिफ़िकेशन')],
+      body: [
+        el('div', 'chips', chip('all', 'सभी'), chip('following', 'जिन्हें आप फ़ॉलो करते हैं'), chip('comment', 'कमेंट'), chip('like', 'लाइक')),
+        ...list.map(n => {
+          let side;
+          if (n.post) { side = media(n.post, ''); side.controls = false; side.style.cssText = 'width:48px;height:60px;object-fit:cover;border-radius:8px'; side.onclick = () => go('post', n.post.id); }
+          else side = followBtn(n.who);
+          return el('div', 'row', btn('', () => go('profile', n.who), avatar(n.who, 46)),
+            el('div', 'grow', el('b', '', person(n.who).username), n.text + ' ', el('span', 'gray', ago(n.created_at))), side);
+        }),
+        list.length ? null : el('div', 'empty', 'अभी कोई नोटिफ़िकेशन नहीं')
+      ]
+    };
+  },
+
+  reels() {
+    const list = feedPosts().filter(p => p.kind === 'video' && !muted(p.user_id));
+    return {
+      top: [el('div', 'title', 'रील'), iconBtn('plus', 'नया', createMenu)],
+      body: [...list.map(p => el('div', '', el('div', 'reel', media(p, '')),
+        el('div', 'row', avatar(p.user_id, 32), el('div', 'grow', el('b', '', person(p.user_id).username), ' ', p.caption),
+          iconBtn('heart', 'लाइक', () => toggleLike(p), likeInfo(p).mine ? 'liked' : ''), String(likeInfo(p).count),
+          iconBtn('comment', 'कमेंट', () => comments(p))))),
+        list.length ? null : el('div', 'empty', 'अभी कोई रील नहीं। + दबाकर वीडियो डालें।')]
+    };
+  },
+
+  messages() {
+    const people = reachable();
+    const last = id => newest(S.messages.filter(m => (m.sender === id && m.receiver === me) || (m.sender === me && m.receiver === id)))[0];
+    return {
+      top: [el('div', 'title', 'मैसेज')],
+      body: [...people.map(p => btn('row', () => go('chat', p.id), avatar(p.id, 50),
+        el('div', 'grow', el('b', '', p.username), el('div', 'gray', preview(last(p.id)))))),
+        people.length ? null : el('div', 'empty', 'अभी कोई और यूज़र नहीं है')]
+    };
+  },
+
+  chat() {
+    const id = view.id, p = person(id);
+    const list = newest(S.messages.filter(m => (m.sender === id && m.receiver === me) || (m.sender === me && m.receiver === id))).reverse();
+    const input = el('input');
+    input.id = 'chatInput';
+    input.placeholder = recorder ? 'रिकॉर्ड हो रहा है… रोकने को माइक दबाएँ' : 'मैसेज लिखें…';
+    const send = async () => {
+      const body = input.value.trim();
+      if (!body) return;
+      input.value = '';
+      await sendMsg(id, 'text', body);
+    };
+    input.onkeydown = e => { if (e.key === 'Enter') send().catch(x => alert(x.message)); };
+    const cam = iconBtn('camera', 'कैमरा', () => sendFile(id, true), 'round');
+    const tools = el('div', '', iconBtn('mic', 'आवाज़', () => record(recorder ? recordFor : id), recorder ? 'rec' : ''),
+      iconBtn('image', 'गैलरी', () => sendFile(id)), iconBtn('smile', 'स्टिकर', () => stickers(id)));
+    tools.style.cssText = 'display:flex;gap:10px';
+    const go_ = btn('btn blue', send, 'भेजें');
+    const swap = () => { const typing = !!input.value.trim(); go_.hidden = !typing; tools.hidden = typing; };
+    input.oninput = swap;
+    setTimeout(swap, 0);
+    go_.hidden = true;
+    return {
+      top: [iconBtn('back', 'वापस', () => go('messages')),
+        btn('grow row', () => go('profile', id), avatar(id, 40), el('div', 'grow', el('b', '', p.name), el('div', 'gray', p.username))),
+        iconBtn('phone', 'कॉल', () => startCall(id, false)),
+        iconBtn('video', 'वीडियो कॉल', () => startCall(id, true)),
+
+        iconBtn('image', 'वॉलपेपर', () => wallpaper(id))],
+      body: [...list.map(bubble), list.length ? null : el('div', 'empty', 'पहला मैसेज भेजें'),
+        el('div', 'composer', cam, input, tools, go_)]
+    };
+  },
+
+  settings() {
+    const [title, body] = SETTINGS[view.id || 'main'];
+    return { top: [iconBtn('back', 'वापस', () => view.id ? go('settings') : go('profile', me)), el('div', 'title', title), el('span')], body: body() };
+  },
+
+  search() {
+    const input = el('input');
+    input.placeholder = 'नाम या यूज़रनेम खोजें';
+    input.value = view.extra || '';
+    const out = el('div');
+    const draw = () => {
+      view.extra = input.value;
+      const q = input.value.trim().toLowerCase();
+      const found = reachable().filter(p => (p.name + ' ' + p.username).toLowerCase().includes(q));
+      out.replaceChildren(...found.map(p => el('div', 'row', avatar(p.id, 46),
+        btn('grow', () => go('profile', p.id), el('b', '', p.username), el('div', 'gray', p.name)), followBtn(p.id))));
+      if (!found.length) out.append(el('div', 'empty', 'कोई नहीं मिला'));
+    };
+    input.oninput = draw;
+    draw();
+    return { top: [el('div', 'title', 'खोजें')], body: [el('div', 'pad', input), out] };
+  }
+};
+
+function render() {
+  const old = $('chatInput');
+  const typed = old && old.dataset.to === String(view.id) ? old.value : '';
+  const focused = old && document.activeElement === old;
+  const { top, body } = PAGES[view.page]();
+  $('top').replaceChildren(...top);
+  $('page').replaceChildren(...body.filter(Boolean));
+  const chat = view.page === 'chat';
+  document.body.classList.toggle('chat', chat);
+  document.body.classList.toggle('big', pref('big', false));
+  let wall = '';
+  if (chat) { try { wall = localStorage.getItem(wallKey(view.id)) || ''; } catch (e) {} }
+  document.body.style.backgroundImage = wall ? 'url(' + wall + ')' : '';
+  $('nav').hidden = chat;
+  if (chat) {
+    const box = $('chatInput');
+    box.dataset.to = view.id;
+    box.value = typed;
+    if (focused) box.focus();
+    const count = S.messages.length + ':' + view.id;
+    if (count !== lastChat) setTimeout(() => scrollTo(0, document.body.scrollHeight), 50);
+    lastChat = count;
+  } else lastChat = '';
+  const item = (page, name, label) => {
+    const on = view.page === page && (page !== 'profile' || !view.id || view.id === me);
+    const b = iconBtn(name, label, () => go(page), on ? 'on' : '');
+    if (on && name === 'home') b.firstChild.classList.add('fill');
+    return b;
+  };
+  const prof = btn('', () => go('profile', me), avatar(me, 29));
+  prof.setAttribute('aria-label', 'प्रोफ़ाइल');
+  $('nav').replaceChildren(item('home', 'home', 'होम'), item('reels', 'reels', 'रील'), item('messages', 'send', 'मैसेज'), item('search', 'search', 'खोजें'), prof);
+}
+
+// ---------- प्रोफ़ाइल ----------
+async function changeAvatar() {
+  const file = await pick('image/*');
+  if (!file) return;
+  await api.saveProfile({ avatar: await api.upload(await shrink(file)) });
+  await refresh();
+}
+function editProfile() {
+  const p = person(me);
+  const field = (value, label) => { const i = el('input'); i.value = value || ''; i.placeholder = label; return i; };
+  const name = field(p.name, 'नाम'), username = field(p.username, 'यूज़रनेम'), bio = field(p.bio, 'अपने बारे में');
+  openSheet(() => [el('b', '', 'प्रोफ़ाइल एडिट करें'), el('p', '', btn('btn', changeAvatar, 'प्रोफ़ाइल फ़ोटो बदलें')), name, username, bio,
+    el('p', '', btn('btn blue', async () => {
+      if (!name.value.trim() || !username.value.trim()) return alert('नाम और यूज़रनेम लिखें');
+      await api.saveProfile({ name: name.value.trim(), username: username.value.trim(), bio: bio.value.trim() });
+      closeSheet();
+      await refresh();
+    }, 'सेव करें'))]);
+}
+async function shareProfile() {
+  const text = 'AV ROYAL पर मुझे खोजें: ' + person(me).username;
+  if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} }
+  else alert(text);
+}
+// ---------- सेटिंग (पसंद इसी फ़ोन पर सेव होती है) ----------
+function pref(key, fallback) {
+  try { const v = localStorage.getItem('ts4b' + me + key); return v === null ? fallback : JSON.parse(v); }
+  catch (e) { return fallback; }
+}
+function setPref(key, value) {
+  try { localStorage.setItem('ts4b' + me + key, JSON.stringify(value)); }
+  catch (e) { alert('यह पसंद सेव नहीं हो पाई'); }
+  render();
+}
+function flip(key, id) {
+  const list = pref(key, []);
+  setPref(key, list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
+}
+const muted = id => pref('muted', []).includes(id);
+const hiddenWord = text => pref('words', []).some(w => text.toLowerCase().includes(w));
+
+const head = text => el('div', 'head', text);
+const item = (label, onClick, extra, cls) => btn('item ' + (cls || ''), onClick, el('span', 'grow', label), extra === undefined ? el('span', 'gray', '›') : el('span', 'gray', extra + ' ›'));
+const sub = key => () => go('settings', key);
+const toggle = (label, key) => item(label, () => setPref(key, !pref(key, false)), pref(key, false) ? 'चालू' : 'बंद');
+const grid = posts => posts.length ? el('div', 'grid', ...posts.map(x => { const m = media(x, ''); m.controls = false; m.onclick = () => go('post', x.id); return m; })) : el('div', 'empty', 'यहाँ अभी कुछ नहीं है');
+const peopleList = (key, on, off) => reachable().map(p =>
+  el('div', 'row', avatar(p.id, 40), el('b', 'grow', p.username), btn('btn', () => flip(key, p.id), pref(key, []).includes(p.id) ? on : off)));
+
+async function askDevice() {
+  const stream = await getMedia(true);
+  stream.getTracks().forEach(t => t.stop());
+  alert('कैमरा और माइक की अनुमति मिल गई है');
+}
+function download() {
+  const data = {
+    profile: person(me), posts: S.posts.filter(p => p.user_id === me), comments: S.comments.filter(c => c.user_id === me),
+    messages: S.messages.filter(m => m.sender === me || m.receiver === me)
+  };
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'av-royal-data.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function password() {
+  if (DEMO) return alert('डेमो में पासवर्ड नहीं होता');
+  const input = el('input');
+  input.type = 'password';
+  input.placeholder = 'नया पासवर्ड';
+  openSheet(() => [el('b', '', 'पासवर्ड बदलें'), input, el('p', '', btn('btn blue', async () => {
+    await api.password(input.value);
+    closeSheet();
+    alert('पासवर्ड बदल गया');
+  }, 'सेव करें'))]);
+}
+const minutesToday = () => { const t = pref('time', {}); return t.day === new Date().toDateString() ? t.minutes : 0; };
+
+const SETTINGS = {
+  main: ['सेटिंग और एक्टिविटी', () => [
+    head('आपका अकाउंट'), item('प्रोफ़ाइल एडिट करें', editProfile), item('पासवर्ड बदलें', password),
+    item('⛔ ब्लॉक किए गए अकाउंट', sub('blocked'), S.blocks.filter(b => b.blocker === me).length),
+    head('आप AV ROYAL का इस्तेमाल कैसे करते हैं'), item('🔖 सेव किया गया', sub('saved')), item('🕘 आर्काइव', sub('archive')),
+    item('📊 आपकी एक्टिविटी', sub('activity')), item('🔔 नोटिफ़िकेशन', () => go('notes')), item('⏱️ टाइम मैनेजमेंट', sub('time'), minutesToday() + ' मिनट'),
+    head('इनसाइट'), item('📈 प्रोफ़ेशनल डैशबोर्ड', sub('dashboard')),
+    head('आपको क्या दिखाई देगा'), item('⭐ फ़ेवरेट', sub('fav'), pref('fav', []).length), item('🔕 म्यूट किए गए अकाउंट', sub('muted'), pref('muted', []).length),
+    item('Aa छिपाए गए शब्द', sub('words')), toggle('🤍 लाइक की संख्या छिपाएँ', 'nocount'),
+    head('आपका ऐप और मीडिया'), item('📱 कैमरा और माइक परमिशन', askDevice), item('⬇️ अपना डेटा डाउनलोड करें', download),
+    toggle('♿ बड़ा टेक्स्ट', 'big'), toggle('📶 डेटा बचाएँ (वीडियो पहले से लोड न हों)', 'saver'),
+    head('अन्य जानकारी और सपोर्ट'), item('👥 दोस्तों को आमंत्रित करें', shareProfile), item('🛟 मदद', sub('help')), item('ℹ️ परिचय', sub('about')), item('🔒 प्राइवेसी पॉलिसी', privacy),
+    head('लॉग इन'),
+    DEMO ? item('डेमो डेटा मिटाएँ', () => api.reset(), undefined, 'danger') : item('अकाउंट बदलें', () => api.logout()),
+    DEMO ? item('अकाउंट जोड़ें / बदलें', () => api.logout()) : null,
+    item('लॉग आउट करें', () => api.logout(), undefined, 'danger')
+  ]],
+  saved: ['सेव किया गया', () => [grid(feedPosts().filter(p => pref('saved', []).includes(p.id)))]],
+  archive: ['आर्काइव', () => [head('आपकी पुरानी और नई स्टोरी'), grid(newest(S.posts.filter(p => p.user_id === me && p.kind === 'story')))]],
+  activity: ['आपकी एक्टिविटी', () => [
+    head('आपने लाइक की'), grid(feedPosts().filter(p => S.likes.some(l => l.post_id === p.id && l.user_id === me))),
+    head('आपके कमेंट'), ...newest(S.comments.filter(c => c.user_id === me && S.posts.some(p => p.id === c.post_id && p.kind !== 'live'))).map(c => item(c.body, () => go('post', c.post_id), ago(c.created_at)))
+  ]],
+  time: ['टाइम मैनेजमेंट', () => [el('div', 'box', el('b', '', 'आज ' + minutesToday() + ' मिनट'), el('div', 'gray', 'इस फ़ोन पर AV ROYAL का इस्तेमाल')),
+    head('रोज़ की याद दिलाने की सीमा'),
+    ...[0, 30, 60, 120].map(n => item(n ? n + ' मिनट' : 'कोई सीमा नहीं', () => setPref('limit', n), pref('limit', 0) === n ? '✓' : ''))]],
+  dashboard: ['डैशबोर्ड', () => {
+    const mine = S.posts.filter(p => p.user_id === me && (p.kind === 'photo' || p.kind === 'video'));
+    const ids = mine.map(p => p.id);
+    const row = (label, n) => el('div', 'box row', el('span', 'grow', label), el('b', '', String(n)));
+    return [row('पोस्ट', mine.length), row('कुल लाइक', S.likes.filter(l => ids.includes(l.post_id)).length),
+      row('कुल कमेंट', S.comments.filter(c => ids.includes(c.post_id)).length), row('फ़ॉलोअर्स', S.follows.filter(f => f.following === me).length)];
+  }],
+  fav: ['फ़ेवरेट', () => [head('इनकी पोस्ट होम पर सबसे ऊपर दिखेंगी'), ...peopleList('fav', 'हटाएँ', 'जोड़ें')]],
+  muted: ['म्यूट अकाउंट', () => [head('इनकी पोस्ट, स्टोरी और नोटिफ़िकेशन नहीं दिखेंगे'), ...peopleList('muted', 'अनम्यूट', 'म्यूट')]],
+  blocked: ['ब्लॉक किए गए', () => {
+    const list = S.blocks.filter(b => b.blocker === me);
+    return [...list.map(b => el('div', 'row', avatar(b.blocked, 40), el('b', 'grow', person(b.blocked).username),
+      btn('btn', () => del('blocks', { blocker: me, blocked: b.blocked }), 'अनब्लॉक'))), list.length ? null : el('div', 'empty', 'कोई ब्लॉक नहीं')];
+  }],
+  words: ['छिपाए गए शब्द', () => {
+    const input = el('input');
+    input.placeholder = 'शब्द लिखें';
+    return [head('इन शब्दों वाले कमेंट आपको नहीं दिखेंगे'), el('div', 'pad', input),
+      el('div', 'pad', btn('btn blue', () => { const w = input.value.trim().toLowerCase(); if (w) setPref('words', [...pref('words', []), w]); }, 'जोड़ें')),
+      ...pref('words', []).map(w => item(w, () => setPref('words', pref('words', []).filter(x => x !== w)), 'हटाएँ'))];
+  }],
+  help: ['मदद', () => [el('div', 'box', '+ से पोस्ट, रील या स्टोरी डालें।'), el('div', 'box', 'चैट में 📞 और 📹 से कॉल करें। कॉल के लिए दोनों का ऐप खुला होना चाहिए।'), el('div', 'box', 'बुकमार्क बटन से पोस्ट सेव करें।')]],
+  about: ['परिचय', () => [el('div', 'box', el('b', '', 'AV ROYAL'), el('div', '', 'फ़ोटो शेयर करने और बात करने वाला ऐप'))]]
+};
+
+// ---------- लॉगिन और नया खाता ----------
+let auth, signup = {};
+function normal(value) {
+  const v = value.trim();
+  if (v.includes('@')) return { email: v.toLowerCase() };
+  let d = v.replace(/[\s-]/g, '');
+  if (/^[6-9]\d{9}$/.test(d)) d = '+91' + d;
+  if (!/^\+\d{10,15}$/.test(d)) throw new Error('सही फ़ोन नंबर लिखें');
+  return { phone: d };
+}
+function field(type, hint, auto) {
+  const i = el('input');
+  i.type = type;
+  i.placeholder = hint;
+  i.autocomplete = auto || 'off';
+  return i;
+}
+function form(...kids) {
+  $('auth').replaceChildren(el('div', 'form', ...kids.filter(Boolean)));
+  $('auth').hidden = false;
+  $('app').hidden = true;
+}
+const logo = () => el('div', '', el('span', 'logo', 'AV ROYAL'));
+const demoNote = () => DEMO ? el('p', 'gray', 'डेमो मोड: खाता सिर्फ़ इसी फ़ोन पर बनेगा। असली पासवर्ड न डालें।') : null;
+
+function loginScreen() {
+  signup = {};
+  const id = field('text', DEMO ? 'फ़ोन नंबर या ईमेल' : 'ईमेल', 'username'), pass = field('password', 'पासवर्ड', 'current-password');
+  form(logo(), id, pass,
+    btn('btn blue', async () => {
+      if (!id.value.trim() || !pass.value) throw new Error(DEMO ? 'फ़ोन नंबर और पासवर्ड लिखें' : 'ईमेल और पासवर्ड लिखें');
+      await auth.login(normal(id.value), pass.value);
+    }, 'लॉग इन करें'),
+    btn('link', () => DEMO ? forgotScreen() : alert('पासवर्ड रीसेट अभी चालू नहीं है'), 'पासवर्ड भूल गए?'),
+    btn('link', privacy, 'प्राइवेसी पॉलिसी'),
+    btn('btn outline', nameScreen, 'नया अकाउंट बनाएँ'), demoNote());
+}
+function nameScreen() {
+  const name = field('text', 'आपका नाम', 'name'), pass = field('password', 'पासवर्ड (कम से कम 6 अक्षर)', 'new-password');
+  name.value = signup.name || '';
+  form(logo(), el('h2', '', 'नाम और पासवर्ड'), name, pass,
+    btn('link', () => { pass.type = pass.type === 'password' ? 'text' : 'password'; }, 'पासवर्ड दिखाएँ / छिपाएँ'),
+    btn('btn blue', () => {
+      if (!name.value.trim()) throw new Error('अपना नाम लिखें');
+      if (pass.value.length < 6) throw new Error('पासवर्ड कम से कम 6 अक्षर का रखें');
+      signup = { name: name.value.trim(), password: pass.value };
+      phoneScreen();
+    }, 'आगे बढ़ें'),
+    el('p', 'gray', 'अकाउंट बनाकर आप प्राइवेसी पॉलिसी मानते हैं।'), btn('link', privacy, 'प्राइवेसी पॉलिसी पढ़ें'),
+    btn('link', loginScreen, 'पहले से अकाउंट है? लॉग इन करें'), demoNote());
+}
+function phoneScreen() {
+  const phone = DEMO ? field('tel', 'मोबाइल नंबर (10 अंक)', 'tel') : field('email', 'आपका ईमेल', 'email');
+  form(el('h2', '', DEMO ? 'आपका मोबाइल नंबर' : 'आपका ईमेल'), el('p', 'gray', DEMO ? 'इस नंबर पर OTP आएगा' : 'इसी ईमेल से लॉग इन होगा'), phone,
+    btn('btn blue', async () => {
+      const who = normal(phone.value);
+      const result = await auth.signup(signup.name, who, signup.password);
+      signup.who = who;
+
+      if (result !== 'in') otpScreen(result);
+    }, DEMO ? 'OTP भेजें' : 'अकाउंट बनाएँ'),
+    btn('link', nameScreen, 'वापस'), demoNote());
+}
+function otpScreen(demoCode) {
+  const code = field('text', '______', 'one-time-code');
+  code.inputMode = 'numeric';
+  code.maxLength = 8;
+  code.className = 'otp';
+  form(el('h2', '', 'OTP डालें'), el('p', 'gray', (signup.who.phone || signup.who.email) + ' पर भेजा गया कोड'),
+    demoCode ? el('div', 'box', 'डेमो OTP: ' + demoCode + ' (असली SMS नहीं भेजा गया)') : null, code,
+    btn('btn blue', async () => { await auth.verify(signup.who, code.value.trim()); signup = {}; }, 'अकाउंट बनाएँ'),
+    btn('link', phoneScreen, 'नंबर बदलें / दोबारा भेजें'));
+}
+
+function forgotScreen() {
+  const phone = field('tel', 'आपका मोबाइल नंबर', 'tel');
+  form(el('h2', '', 'पासवर्ड भूल गए'), phone,
+    btn('btn blue', async () => {
+      const who = normal(phone.value);
+      resetScreen(who, await auth.forgot(who));
+    }, 'OTP भेजें'),
+    btn('link', loginScreen, 'वापस'), demoNote());
+}
+function resetScreen(who, demoCode) {
+  const code = field('text', 'OTP', 'one-time-code'), pass = field('password', 'नया पासवर्ड (कम से कम 6 अक्षर)', 'new-password');
+  code.inputMode = 'numeric';
+  form(el('h2', '', 'नया पासवर्ड'), demoCode ? el('div', 'box', 'डेमो OTP: ' + demoCode) : null, code, pass,
+    btn('btn blue', async () => {
+      if (pass.value.length < 6) throw new Error('पासवर्ड कम से कम 6 अक्षर का रखें');
+      await auth.reset_(who, code.value.trim(), pass.value);
+      alert('पासवर्ड बदल गया');
+    }, 'पासवर्ड बदलें'),
+    btn('link', loginScreen, 'वापस'));
+}
+
+// ---------- डेमो (बिना सर्वर) ----------
+function sample(top, bottom) {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 600;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 600);
+  g.addColorStop(0, top); g.addColorStop(1, bottom);
+  x.fillStyle = g; x.fillRect(0, 0, 480, 600);
+  x.fillStyle = '#ffe9a8'; x.beginPath(); x.arc(350, 170, 55, 0, 7); x.fill();
+  x.fillStyle = '#24394f'; x.beginPath(); x.moveTo(0, 600); x.lineTo(0, 420); x.lineTo(150, 320); x.lineTo(280, 450); x.lineTo(380, 370); x.lineTo(480, 450); x.lineTo(480, 600); x.fill();
+  return c.toDataURL('image/jpeg', 0.8);
+}
+function seed() {
+  const now = i => new Date(Date.now() - i * 60000).toISOString();
+  return {
+    profiles: [
+      { id: 'me', name: 'आप', username: 'aap', bio: 'AV ROYAL पर नया' },
+      { id: 'ravi', name: 'रवि (नमूना)', username: 'ravi_demo', bio: 'घूमने का शौक' },
+      { id: 'neha', name: 'नेहा (नमूना)', username: 'neha_demo', bio: 'फ़ोटो पसंद हैं' }
+    ],
+    posts: [
+      { id: 'p1', user_id: 'ravi', kind: 'photo', url: sample('#5aa9e6', '#d6ecff'), caption: 'पहाड़ों की सैर', created_at: now(20) },
+      { id: 'p2', user_id: 'me', kind: 'photo', url: sample('#7b4397', '#ff9966'), caption: 'मेरी पहली पोस्ट', created_at: now(90) },
+      { id: 's1', user_id: 'neha', kind: 'story', url: sample('#11998e', '#38ef7d'), caption: '', created_at: now(10) }
+    ],
+    likes: [{ post_id: 'p2', user_id: 'ravi', created_at: now(8) }, { post_id: 'p2', user_id: 'neha', created_at: now(5) }],
+    comments: [{ id: 'c1', post_id: 'p2', user_id: 'neha', body: 'बहुत बढ़िया!', created_at: now(4) }],
+    follows: [{ follower: 'ravi', following: 'me', created_at: now(30) }],
+    messages: [{ id: 'm1', sender: 'ravi', receiver: 'me', body: 'हाय! कैसे हो?', created_at: now(3) }]
+  };
+}
+const makeUsername = (name, tail) => (name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'user') + '_' + tail.slice(-4);
+// पासवर्ड को सीधा सेव न करें
+async function scramble(text) {
+  if (window.crypto && crypto.subtle) return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))), b => b.toString(16).padStart(2, '0')).join('');
+  let n = 5381;
+  for (const c of text) n = (n * 33 + c.codePointAt(0)) >>> 0;
+  return String(n);
+}
+async function openApp() {
+  me = api.current();
+  lastChat = '';
+  view = { page: 'home' };
+  $('auth').hidden = true;
+  $('auth').replaceChildren();
+  $('app').hidden = false;
+  await refresh();
+}
+async function demoApi() {
+  let idb = null, data = null, pending = null, resetting = null;
+  const wait = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  try {
+    const open = indexedDB.open('ts4demo2', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('s');
+    idb = await wait(open);
+    data = await wait(idb.transaction('s').objectStore('s').get('data'));
+  } catch (e) {}
+  if (!data) data = seed();
+  data.blocks = data.blocks || [];
+  data.reports = data.reports || [];
+  // पुराने एक-खाते वाले डेटा को नए रूप में बदलें
+  if (!data.accounts) {
+    data.accounts = data.account ? [{ pid: 'me', ...data.account }] : [];
+    data.current = data.account && data.loggedIn ? 'me' : null;
+    delete data.account;
+    delete data.loggedIn;
+  }
+  const save = async () => { if (idb) { try { await wait(idb.transaction('s', 'readwrite').objectStore('s').put(data, 'data')); } catch (e) {} } };
+  return {
+    load: async () => visible(data),
+    report: async row => { data.reports.push(row); await save(); },
+    forgot: async who => {
+      const account = data.accounts.find(a => a.id === (who.phone || who.email));
+      if (!account) throw new Error('इस नंबर से कोई खाता नहीं है');
+      resetting = { account, code: String(Math.floor(100000 + Math.random() * 900000)) };
+      return resetting.code;
+    },
+    reset_: async (who, code, password) => {
+      if (!resetting || code !== resetting.code) throw new Error('OTP गलत है');
+      resetting.account.hash = await scramble(password);
+      data.current = resetting.account.pid;
+      resetting = null;
+      await save();
+      await openApp();
+    },
+    insert: async (t, row) => { data[t].push({ id: String(Date.now() + Math.random()), created_at: new Date().toISOString(), ...row }); await save(); },
+    update: async (t, v, match) => { data[t].filter(r => Object.entries(match).every(([k, x]) => r[k] === x)).forEach(r => Object.assign(r, v)); await save(); },
+    remove: async (t, match) => {
+      const hit = r => Object.entries(match).every(([k, v]) => r[k] === v);
+      if (t === 'posts') { const gone = data.posts.filter(hit).map(p => p.id); data.likes = data.likes.filter(l => !gone.includes(l.post_id)); data.comments = data.comments.filter(c => !gone.includes(c.post_id)); }
+      data[t] = data[t].filter(r => !hit(r));
+      await save();
+    },
+    saveProfile: async v => { Object.assign(data.profiles.find(p => p.id === me), v); await save(); },
+    upload: blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob); }),
+    logout: async () => { data.current = null; await save(); closeSheet(); loginScreen(); },
+    reset: async () => { if (confirm('डेमो का सारा डेटा हट जाएगा। ठीक है?')) { data = seed(); await save(); closeSheet(); loginScreen(); } },
+    current: () => data.current,
+    signup: async (name, who, password) => {
+      if (data.accounts.some(a => a.id === (who.phone || who.email))) throw new Error('इस नंबर से खाता पहले से है। लॉग इन करें या दूसरा नंबर डालें।');
+      pending = { name, id: who.phone || who.email, hash: await scramble(password), code: String(Math.floor(100000 + Math.random() * 900000)) };
+      return pending.code;
+    },
+    verify: async (who, code) => {
+      if (!pending || code !== pending.code) throw new Error('OTP गलत है');
+      // पहला खाता नमूना प्रोफ़ाइल लेता है, बाकी नए बनते हैं
+      const pid = data.accounts.length ? 'u' + Date.now() : 'me';
+      const profile = { name: pending.name, username: makeUsername(pending.name, pending.code), bio: '' };
+      if (pid === 'me') Object.assign(data.profiles[0], profile);
+      else data.profiles.push({ id: pid, ...profile });
+      data.accounts.push({ pid, id: pending.id, hash: pending.hash });
+      data.current = pid;
+      pending = null;
+      await save();
+      await openApp();
+    },
+    login: async (who, password) => {
+      const found = data.accounts.find(a => a.id === (who.phone || who.email));
+      if (!found || await scramble(password) !== found.hash) throw new Error('नंबर या पासवर्ड गलत है');
+      data.current = found.pid;
+      await save();
+      await openApp();
+    }
+  };
+}
+
+// ---------- असली सर्वर ----------
+function serverApi(db) {
+  const check = r => { if (r.error) throw r.error; return r.data; };
+  return {
+    load: async () => {
+      const all = await Promise.all(TABLES.map(async t => check(await db.from('t_' + t).select('*').order('created_at', { ascending: false }).limit(1000))));
+      return visible(Object.fromEntries(TABLES.map((t, i) => [t, all[i]])));
+    },
+    insert: async (t, row) => check(await db.from('t_' + t).insert(row)),
+    update: async (t, v, match) => check(await db.from('t_' + t).update(v).match(match)),
+    remove: async (t, match) => check(await db.from('t_' + t).delete().match(match)),
+    report: async row => check(await db.from('t_reports').insert(row)),
+    signal: async row => check(await db.from('t_signals').insert(row)),
+    signals: async after => check(await db.from('t_signals').select('*').eq('receiver', me).gt('id', after).order('id', { ascending: true })),
+    doneSignal: async id => check(await db.from('t_signals').delete().eq('id', id)),
+    saveProfile: async v => check(await db.from('t_profiles').update(v).eq('id', me)),
+    upload: async blob => {
+      const path = me + '/' + Date.now() + '.' + blob.type.split('/')[1].split(';')[0];
+      check(await db.storage.from('photos').upload(path, blob, { contentType: blob.type }));
+      return db.storage.from('photos').getPublicUrl(path).data.publicUrl;
+    },
+    password: async password => check(await db.auth.updateUser({ password })),
+    logout: async () => check(await db.auth.signOut() || { error: null })
+  };
+}
+
+async function start() {
+  if (DEMO) {
+    api = auth = await demoApi();
+    me = 'me';
+    $('splash').hidden = true;
+    return api.current() ? openApp() : loginScreen();
+  }
+  if (!window.supabase) { $('splash').hidden = true; document.body.textContent = 'इंटरनेट जाँचें और पेज दोबारा खोलें।'; return; }
+  const db = window.supabase.createClient(URL_, KEY_);
+  api = serverApi(db);
+
+  async function enter(user) {
+    me = user.id;
+    const found = await db.from('t_profiles').select('id').eq('id', me);
+    if (found.error) throw found.error;
+    if (!found.data.length) {
+      const r = await db.from('t_profiles').insert({ id: me, name: user.user_metadata.name || 'User', username: makeUsername(user.user_metadata.name || 'user', me.slice(0, 4)), bio: '' });
+      if (r.error && r.error.code !== '23505') throw r.error;
+    }
+    await refresh();
+    $('app').hidden = false;
+  }
+  const check = r => { if (r.error) throw r.error; return r.data; };
+  auth = {
+    login: async (who, password) => check(await db.auth.signInWithPassword({ ...who, password })),
+    signup: async (name, who, password) => {
+      const data = check(await db.auth.signUp({ ...who, password, options: { data: { name } } }));
+      return data.session ? 'in' : '';
+    },
+    verify: async (who, token) => check(await db.auth.verifyOtp({ ...who, token, type: who.phone ? 'sms' : 'signup' })),
+    forgot: async who => { check(await db.auth.signInWithOtp({ ...who, options: { shouldCreateUser: false } })); return ''; },
+    reset_: async (who, token, password) => {
+      check(await db.auth.verifyOtp({ ...who, token, type: who.phone ? 'sms' : 'email' }));
+      check(await db.auth.updateUser({ password }));
+    }
+  };
+  db.auth.onAuthStateChange((event, session) => {
+    $('splash').hidden = true;
+    if (!session) { endCall(false); stopLive(); lastSignal = 0; me = null; closeSheet(); loginScreen(); return; }
+    $('auth').hidden = true;
+    if (me !== session.user.id) { view = { page: 'home' }; setTimeout(() => enter(session.user).catch(e => alert(e.message)), 0); }
+  });
+  let checking = false;
+  setInterval(async () => {
+    if (!me || checking || $('app').hidden) return;
+    checking = true;
+    try { await checkSignals(); } catch (e) { console.warn(e); }
+    checking = false;
+  }, 2000);
+  // हर 5 सेकंड में नए मैसेज और नोटिफ़िकेशन लाएँ (टाइप करते या वीडियो देखते समय नहीं)
+  setInterval(() => {
+    const playing = [...document.querySelectorAll('video,audio')].some(m => !m.paused);
+    const typing = document.activeElement.tagName === 'INPUT' && view.page !== 'chat';
+    const busy = live || playing || typing || recorder || view.page === 'reels' || !$('sheet').hidden;
+    if (me && !document.hidden && !busy) poll().catch(() => {});
+  }, 5000);
+}
+setInterval(() => {
+  if (!me || document.hidden) return;
+  const minutes = minutesToday() + 1;
+  try { localStorage.setItem('ts4b' + me + 'time', JSON.stringify({ day: new Date().toDateString(), minutes })); } catch (e) {}
+  if (minutes === pref('limit', 0)) alert('आज आपने AV ROYAL पर ' + minutes + ' मिनट बिताए हैं');
+}, 60000);
+start().catch(e => { $('splash').hidden = true; alert(e.message); });
+</script>
+</body>
+</html>
