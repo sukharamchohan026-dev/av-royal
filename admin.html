@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>AV ROYAL एडमिन</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;font-size:15px;background:#f1f2f5;color:#111}
+main{max-width:480px;margin:auto;padding:12px}
+h2{font-size:18px;margin:18px 0 8px}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;word-break:break-word}
+.gray{color:#6b7280;font-size:13px}
+input{font:inherit;width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;margin:6px 6px 0 0;background:#eef0f3;font-weight:600}
+.blue{background:#0a7cff;color:#fff}.red{background:#e11d48;color:#fff}
+img,video{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:6px}
+audio{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = window.supabase.createClient('https://egonclporndfwqepbore.supabase.co', 'sb_publishable_DFaBzGIzg8mm1pDxvU1pig_zgicdA04', { auth: { persistSession: false } });
+const main = document.getElementById('main');
+
+// यूज़र का लिखा टेक्स्ट हमेशा सिर्फ़ टेक्स्ट की तरह दिखता है
+function el(tag, cls, ...kids) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return e;
+}
+function btn(label, onClick, cls) {
+  const b = el('button', cls, label);
+  b.onclick = async () => { b.disabled = true; try { await onClick(); } catch (e) { alert(e.message); } b.disabled = false; };
+  return b;
+}
+async function rpc(name, args) {
+  const r = await db.rpc(name, args);
+  if (r.error) throw r.error;
+  return r.data;
+}
+function file(kind, url) {
+  if (!url || !url.startsWith('https://')) return null;
+  const tag = kind === 'video' ? 'video' : ['audio', 'song', 'profilesong'].includes(kind) ? 'audio' : 'img';
+  const m = el(tag);
+  m.src = url;
+  if (tag !== 'img') { m.controls = true; m.preload = 'none'; }
+  return m;
+}
+const when = t => new Date(t).toLocaleString('hi-IN');
+
+function login() {
+  const email = el('input'), password = el('input');
+  email.type = 'email'; email.placeholder = 'एडमिन ईमेल';
+  password.type = 'password'; password.placeholder = 'पासवर्ड';
+  main.replaceChildren(el('h2', '', 'AV ROYAL एडमिन'), email, password, btn('लॉग इन', async () => {
+    const r = await db.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+    if (r.error) throw new Error('ईमेल या पासवर्ड गलत है');
+    if (!await rpc('av_is_admin')) { await db.auth.signOut(); throw new Error('यह एडमिन अकाउंट नहीं है'); }
+    await home();
+  }, 'blue'));
+}
+
+async function home() {
+  const [reports, badges] = await Promise.all([rpc('av_admin_reports'), rpc('av_admin_badges')]);
+  const open = reports.filter(r => !r.done);
+  main.replaceChildren(
+    el('div', '', btn('🔄 ताज़ा करें', home), btn('लॉग आउट', async () => { await db.auth.signOut(); login(); })),
+    el('h2', '', 'नई रिपोर्ट (' + open.length + ')'),
+    ...open.map(r => el('div', 'card',
+      el('b', '', '🚩 ' + (r.reported_name || 'हटाया गया अकाउंट')), el('div', '', 'वजह: ' + r.reason),
+      el('div', 'gray', 'किस पर: ' + r.what + ' · भेजने वाला: ' + (r.reporter_name || '?') + ' · ' + when(r.created_at)),
+      btn('अकाउंट देखें', () => account(r.reported), 'blue'),
+      btn('निपट गया ✓', async () => { await rpc('av_admin_done', { rid: r.id }); await home(); }))),
+    open.length ? null : el('div', 'gray', 'कोई नई रिपोर्ट नहीं'),
+    el('h2', '', 'टिक के फ़ॉर्म (' + badges.length + ')'),
+    ...badges.map(b => el('div', 'card',
+      el('b', '', b.username + ' — ' + b.level), el('div', '', b.full_name + ' · ' + (b.reason || '')),
+      el('div', 'gray', 'फ़ॉलोअर्स: ' + b.followers),
+      btn('अकाउंट देखें', () => account(b.user_id)),
+      ...[['approved', 'मंज़ूर', 'blue'], ['rejected', 'मना करें', 'red']].map(([status, label, cls]) =>
+        btn(label, async () => { await rpc('av_admin_badge', { u: b.user_id, l: b.level, s: status }); await home(); }, cls)))),
+    badges.length ? null : el('div', 'gray', 'कोई फ़ॉर्म नहीं'));
+}
+
+async function account(id) {
+  const a = await rpc('av_admin_user', { u: id });
+  if (!a.profile) return alert('यह अकाउंट अब नहीं है');
+  const again = () => account(id);
+  main.replaceChildren(
+    btn('← वापस', home),
+    el('div', 'card', el('b', '', a.profile.name + ' (@' + a.profile.username + ')'), el('div', '', a.profile.bio || ''),
+      file('photo', a.profile.avatar),
+      a.banned ? el('div', '', '⛔ यह अकाउंट बंद है') : null,
+      btn(a.banned ? 'अकाउंट चालू करें' : '⛔ अकाउंट बंद करें', async () => {
+        if (!confirm(a.banned ? 'अकाउंट चालू करें?' : 'यह अकाउंट बंद करें? वह पोस्ट, मेसेज, कमेंट और कॉल नहीं कर पाएगा।')) return;
+        await rpc('av_admin_ban', { u: id, on_: !a.banned });
+        await again();
+      }, a.banned ? 'blue' : 'red')),
+    el('h2', '', 'पोस्ट, रील, स्टोरी (' + a.posts.length + ')'),
+    ...a.posts.map(p => el('div', 'card', el('div', 'gray', p.kind + ' · ' + when(p.created_at)), el('div', '', p.caption || ''), file(p.kind, p.url),
+      btn('हटाएँ', async () => { if (!confirm('हटाना है?')) return; await rpc('av_admin_remove_post', { pid: p.id }); await again(); }, 'red'))),
+    el('h2', '', 'कमेंट (' + a.comments.length + ')'),
+    ...a.comments.map(c => el('div', 'card', el('div', '', c.body), el('div', 'gray', when(c.created_at)),
+      btn('हटाएँ', async () => { if (!confirm('हटाना है?')) return; await rpc('av_admin_remove_comment', { cid: c.id }); await again(); }, 'red'))),
+    el('h2', '', 'रिपोर्ट करने वाले को भेजे मेसेज (' + a.messages.length + ')'),
+    ...a.messages.map(m => el('div', 'card', el('div', 'gray', when(m.created_at)), el('div', '', m.body || ''), file(m.kind === 'image' ? 'photo' : m.kind, m.url))));
+  scrollTo(0, 0);
+}
+login();
+</script>
+</body>
+</html>
