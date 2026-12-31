@@ -127,7 +127,6 @@ PAGES.profile = () => {
 };
 if (me && S && S.profiles && !$('app').hidden) render();
 })();
-// डेमो गिनती (मज़ाक): साफ़ लिखा रहेगा कि नकली है
 (() => {
 const oldProfile = PAGES.profile;
 PAGES.profile = () => {
@@ -139,5 +138,3 @@ PAGES.profile = () => {
 };
 if (me && S && S.profiles && !$('app').hidden) render();
 })();
-
-
