@@ -133,7 +133,7 @@ PAGES.profile = () => {
   const page = oldProfile();
   const s = page.body[0].querySelectorAll('.stats > div')[1];
   if (s && person(view.id || me).username === 'vinodmeghwal077')
-    s.replaceChildren(el('b', '', '10M'),
+    s.replaceChildren(el('b', '', '10M'), el('div', '', 'असली'));
   return page;
 };
 if (me && S && S.profiles && !$('app').hidden) render();
