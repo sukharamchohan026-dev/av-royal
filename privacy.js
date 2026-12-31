@@ -95,3 +95,36 @@ SETTINGS.main[1] = () => {
 
 if (me && S && S.profiles && !$('app').hidden) refresh().catch(() => {});
 })();
+// फ़ॉलोअर्स और फ़ॉलो की सूची
+(() => {
+function followList(id, tab) {
+  openSheet(() => {
+    const fans = S.follows.filter(f => f.following === id).map(f => f.follower);
+    const follows = S.follows.filter(f => f.follower === id).map(f => f.following);
+    const list = tab === 'fans' ? fans : follows;
+    const chip = (key, label, n) => btn('btn' + (tab === key ? ' on' : ''), () => { tab = key; sheetDraw(); }, label + ' ' + n);
+    return [
+      el('b', '', person(id).username),
+      el('div', 'chips', chip('fans', 'फ़ॉलोअर्स', fans.length), chip('follows', 'फ़ॉलो में', follows.length)),
+      ...list.map(u => el('div', 'row',
+        btn('', () => go('profile', u), avatar(u, 40)),
+        btn('grow', () => go('profile', u), el('b', '', person(u).username), el('div', 'gray', person(u).name)),
+        u === me ? null : followBtn(u),
+        id === me && tab === 'fans' ? btn('btn', async () => {
+          if (confirm(person(u).username + ' को अपने फ़ॉलोअर्स से हटाएँ?')) await del('follows', { follower: u, following: me });
+        }, 'हटाएँ') : null)),
+      list.length ? null : el('div', 'empty', 'अभी कोई नहीं'),
+      el('p', '', btn('btn', closeSheet, 'बंद करें'))
+    ].filter(Boolean);
+  });
+}
+const oldProfile = PAGES.profile;
+PAGES.profile = () => {
+  const page = oldProfile(), id = view.id || me;
+  const stats = page.body[0].querySelectorAll('.stats > div');
+  ['fans', 'follows'].forEach((key, i) => { const s = stats[i + 1]; if (s) { s.style.cursor = 'pointer'; s.onclick = () => followList(id, key); } });
+  return page;
+};
+if (me && S && S.profiles && !$('app').hidden) render();
+})();
+
