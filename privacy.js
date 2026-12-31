@@ -127,4 +127,17 @@ PAGES.profile = () => {
 };
 if (me && S && S.profiles && !$('app').hidden) render();
 })();
+// डेमो गिनती (मज़ाक): साफ़ लिखा रहेगा कि नकली है
+(() => {
+const oldProfile = PAGES.profile;
+PAGES.profile = () => {
+  const page = oldProfile();
+  const s = page.body[0].querySelectorAll('.stats > div')[1];
+  if (s && person(view.id || me).username === 'vinodmeghwal077')
+    s.replaceChildren(el('b', '', '10M'),
+  return page;
+};
+if (me && S && S.profiles && !$('app').hidden) render();
+})();
+
 
