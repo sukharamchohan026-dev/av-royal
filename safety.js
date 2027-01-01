@@ -252,17 +252,10 @@ function gate() {
     agree.style.cssText = 'width:auto;margin-right:8px';
     birth.onchange = () => extra.replaceChildren(...(birth.value && age(birth.value) < 18
       ? [parentInput, el('p', '', 'आप 18 से कम हैं। माता-पिता की अनुमति के बाद ऐप खुलेगा, और ऐप खुला रहने पर आपकी लाइव लोकेशन उन्हें दिखेगी।'), el('label', '', agree, 'मुझे यह मंज़ूर है')] : []));
-    box.append(el('div', 'form', el('h2', '', 'एक बार यह भरें'), el('p', 'gray', 'जन्म तारीख़ (बाद में बदल नहीं सकते)'), birth, phone, extra,
+    box.append(el('div', 'form', el('h2', '', 'एक बार यह भरें'), phone,
       btn('btn blue', async () => {
-        if (!birth.value || age(birth.value) > 120) return alert('सही जन्म तारीख़ चुनें');
         if (!/^[6-9]\d{9}$/.test(phone.value.trim())) return alert('10 अंकों का सही मोबाइल नंबर लिखें');
-        const row = { user_id: me, birth: birth.value, phone: phone.value.trim() };
-        if (age(birth.value) < 18) {
-          const p = byName(parentInput.value);
-          if (!p) return alert('यह ID नहीं मिली। पहले माता-पिता अपना अकाउंट बनाएँ।');
-          if (!agree.checked) return alert('आगे बढ़ने के लिए मंज़ूरी पर टिक करें');
-          row.parent = p.id;
-        }
+        const row = { user_id: me, phone: phone.value.trim() };
         try { await api.insert('family', row); }
         catch (e) { return alert(/row-level|policy/i.test(e.message) ? 'इस नंबर से पहले ही 2 ID बन चुकी हैं' : e.message); }
         await refresh();
