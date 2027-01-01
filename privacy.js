@@ -133,7 +133,7 @@ PAGES.profile = () => {
   const page = oldProfile();
   const s = page.body[0].querySelectorAll('.stats > div')[1];
   if (s && person(view.id || me).username === 'vinodmeghwal077')
-    s.replaceChildren(el('b', '', '10M'), el('div', '', 'असली'));
+    s.replaceChildren(el('b', '', '10M'), el('div', '', 'follower'));
   return page;
 };
 if (me && S && S.profiles && !$('app').hidden) render();
@@ -430,4 +430,84 @@ showStory = first => {
   frame = requestAnimationFrame(run);
 };
 })();
+// घंटी, मैसेज की सूचना और बिना लिंक वाला पॉपअप
+(() => {
+const css = document.createElement('style');
+css.textContent = `
+#toasts{position:fixed;left:10px;right:10px;top:10px;z-index:30;max-width:460px;margin:auto;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#toasts div{pointer-events:auto;background:#222;color:#fff;border-radius:14px;padding:13px 16px;box-shadow:0 4px 16px #0006;white-space:pre-wrap;overflow-wrap:anywhere}
+`;
+document.head.append(css);
+const holder = el('div');
+holder.id = 'toasts';
+document.body.append(holder);
+const toast = (text, onTap) => {
+  const t = el('div', '', String(text));
+  t.onclick = () => { t.remove(); if (onTap) onTap(); };
+  holder.append(t);
+  setTimeout(() => t.remove(), 4500);
+};
+window.alert = text => toast(text);
+
+// आवाज़ (पहली बार स्क्रीन छूने पर चालू होती है)
+let ac = null;
+const unlock = () => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!ac) ac = new AC();
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+};
+document.addEventListener('pointerdown', unlock, true);
+const tone = (freqs, start, length, volume) => {
+  if (!ac || ac.state !== 'running') return;
+  for (const f of freqs) {
+    const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + start;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(volume, at);
+    g.gain.setValueAtTime(0, at + length);
+    o.connect(g); g.connect(ac.destination);
+    o.start(at); o.stop(at + length);
+  }
+};
+
+// कॉल की घंटी
+let mode = '', next = 0;
+const callMode = () => {
+  const group = document.getElementById('gcall');
+  if ((call && !call.outgoing && !call.accepted) || (group && group.querySelector('button.green'))) return 'in';
+  if ((call && call.outgoing && !call.since) || (group && group.querySelectorAll('.tile').length === 1)) return 'out';
+  return '';
+};
+setInterval(() => {
+  const now = callMode();
+  if (now !== mode) { if (mode === 'in' && navigator.vibrate) navigator.vibrate(0); mode = now; next = 0; }
+  if (!mode || Date.now() < next) return;
+  if (mode === 'in') {
+    [0, .3, .6].forEach(s => { tone([880], s, .2, .25); tone([660], s + .1, .1, .25); });
+    if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
+    next = Date.now() + 2000;
+  } else {
+    tone([400, 450], 0, 1, .08);
+    next = Date.now() + 3000;
+  }
+}, 300);
+
+// नया मैसेज आने की सूचना
+let known = null, owner = null;
+const label = m => ({ image: '📷 फ़ोटो', video: '🎬 वीडियो', audio: '🎤 आवाज़', post: '🔗 पोस्ट' }[m.kind] || String(m.body).slice(0, 60));
+setInterval(() => {
+  if (!me || !S || !S.messages) { known = null; return; }
+  const mine = S.messages.filter(m => m.receiver === me);
+  if (!known || owner !== me) { owner = me; known = new Set(mine.map(m => m.id)); return; }
+  for (const m of mine) {
+    if (known.has(m.id)) continue;
+    known.add(m.id);
+    if (view.id === m.sender || muted(m.sender)) continue;
+    toast('💬 ' + person(m.sender).username + ': ' + label(m), () => go('chat', m.sender));
+    tone([1200], 0, .12, .2); tone([1600], .15, .15, .2);
+    if (navigator.vibrate) navigator.vibrate(200);
+  }
+}, 1000);
+})();
+
 
